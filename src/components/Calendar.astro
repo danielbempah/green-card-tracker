@@ -1,0 +1,153 @@
+---
+const gcalApiKey = import.meta.env.PUBLIC_GCAL_API_KEY;
+const gcalId = import.meta.env.PUBLIC_GCAL_ID;
+---
+
+<section id="calendar" class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Filing Calendar</h2>
+      <p class="section-subtitle">All deadlines and milestones in one view. Import to Google Calendar or Apple Calendar in one click.</p>
+    </div>
+
+    <div class="cal-actions">
+      <a href="/green-card-tracker/visa-calendar.ics" download="daniel-green-card-filing.ics" class="btn-ics">
+        📅 Download All Deadlines (.ics)
+      </a>
+      <p class="cal-hint">Works with Google Calendar, Apple Calendar, and Outlook — imports all 8 weeks of deadlines at once.</p>
+    </div>
+
+    {gcalId ? (
+      <div id="fc-calendar"></div>
+    ) : (
+      <div class="cal-placeholder">
+        <div class="cal-placeholder-inner">
+          <p class="cal-placeholder-title">Google Calendar Integration</p>
+          <p class="cal-placeholder-desc">
+            To enable live calendar sync, add your Google Calendar API key and Calendar ID to <code>.env.local</code>:
+          </p>
+          <pre class="cal-placeholder-code">PUBLIC_GCAL_API_KEY=your_key_here
+PUBLIC_GCAL_ID=your_calendar_id@gmail.com</pre>
+          <p class="cal-placeholder-desc">Then re-run <code>npm run dev</code>. See Section 11 of CLAUDE.md for setup instructions.</p>
+          <p class="cal-placeholder-desc" style="margin-top:1rem">
+            In the meantime, download the <strong>.ics file above</strong> and import it into Google Calendar (<em>Other calendars → Import</em>).
+          </p>
+        </div>
+      </div>
+    )}
+  </div>
+</section>
+
+{gcalId && (
+  <>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+    <script define:vars={{ gcalApiKey, gcalId }}>
+      document.addEventListener('DOMContentLoaded', () => {
+        const calEl = document.getElementById('fc-calendar');
+        if (!calEl || typeof FullCalendar === 'undefined') return;
+
+        const cal = new FullCalendar.Calendar(calEl, {
+          plugins: ['googleCalendar', 'dayGrid', 'list'],
+          initialView: 'dayGridMonth',
+          googleCalendarApiKey: gcalApiKey,
+          events: {
+            googleCalendarId: gcalId,
+          },
+          headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,listMonth'
+          },
+          eventColor: '#22d3ee',
+          eventTextColor: '#06080f',
+          height: 'auto',
+          eventClick: (info) => {
+            info.jsEvent.preventDefault();
+          }
+        });
+        cal.render();
+      });
+    </script>
+  </>
+)}
+
+<style>
+  .section { padding: 3rem 1.5rem; }
+  .container { max-width: 1280px; margin: 0 auto; }
+  .section-header { margin-bottom: 1.5rem; }
+  .section-title { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 800; color: #e2e8f0; margin-bottom: 0.5rem; }
+  .section-subtitle { font-size: 0.9rem; color: #94a3b8; }
+
+  .cal-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .btn-ics {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(34,211,238,0.1);
+    border: 1px solid rgba(34,211,238,0.35);
+    color: #22d3ee;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.6rem 1.1rem;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .btn-ics:hover { background: rgba(34,211,238,0.18); }
+  .cal-hint { font-size: 0.78rem; color: #94a3b8; }
+
+  .cal-placeholder {
+    background: var(--bg2);
+    border: 1px dashed rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 2rem;
+  }
+  .cal-placeholder-inner { max-width: 520px; }
+  .cal-placeholder-title { font-family: 'Syne', sans-serif; font-weight: 700; color: #e2e8f0; margin-bottom: 0.75rem; }
+  .cal-placeholder-desc { font-size: 0.85rem; color: #94a3b8; margin-bottom: 0.75rem; line-height: 1.6; }
+  .cal-placeholder-code {
+    background: var(--bg3);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 6px;
+    padding: 0.875rem 1rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    color: #4ade80;
+    margin-bottom: 0.75rem;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  /* FullCalendar dark theme overrides */
+  :global(#fc-calendar) {
+    background: var(--bg2);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    overflow: hidden;
+    padding: 0.5rem;
+    --fc-border-color: rgba(255,255,255,0.06);
+    --fc-button-bg-color: rgba(34,211,238,0.1);
+    --fc-button-border-color: rgba(34,211,238,0.3);
+    --fc-button-text-color: #22d3ee;
+    --fc-button-hover-bg-color: rgba(34,211,238,0.2);
+    --fc-button-hover-border-color: rgba(34,211,238,0.5);
+    --fc-button-active-bg-color: rgba(34,211,238,0.25);
+    --fc-today-bg-color: rgba(34,211,238,0.05);
+    --fc-page-bg-color: var(--bg2);
+    --fc-neutral-bg-color: var(--bg3);
+    --fc-list-event-hover-bg-color: rgba(255,255,255,0.04);
+  }
+  :global(.fc .fc-toolbar-title) { font-family: 'Syne', sans-serif; font-size: 1.1rem; color: #e2e8f0; }
+  :global(.fc .fc-col-header-cell-cushion) { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; }
+  :global(.fc .fc-daygrid-day-number) { font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem; color: #94a3b8; }
+  :global(.fc .fc-list-event-title a) { color: #e2e8f0; }
+</style>

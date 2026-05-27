@@ -1,0 +1,436 @@
+---
+import { ganttTaskTemplates } from '../data/gantt-tasks.js';
+---
+
+<section id="gantt" class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">8-Week Filing Timeline</h2>
+      <p class="section-subtitle">Interactive Gantt chart — click any task to see details and mark complete. Set your start date above to auto-calculate all dates.</p>
+    </div>
+
+    <div class="gantt-controls">
+      <div class="gantt-legend">
+        <span class="legend-item legend-niw">● EB2 NIW</span>
+        <span class="legend-item legend-eb3">● EB3</span>
+        <span class="legend-item legend-status">● F-1/Status</span>
+        <span class="legend-item legend-both">● Both</span>
+        <span class="legend-item legend-done">✓ Complete</span>
+      </div>
+      <div class="gantt-view-toggle">
+        <button class="view-btn active" data-view="Week">Week</button>
+        <button class="view-btn" data-view="Month">Month</button>
+      </div>
+    </div>
+
+    <div class="gantt-no-date" id="gantt-no-date">
+      <p>Set a start date above to render the timeline.</p>
+    </div>
+
+    <div id="gantt-wrapper" style="display:none">
+      <div id="gantt-container"></div>
+    </div>
+
+    <!-- Task Detail Popover -->
+    <div id="task-popover" class="task-popover" style="display:none">
+      <button class="popover-close" id="popover-close">✕</button>
+      <div class="popover-stream-badge" id="popover-stream"></div>
+      <h3 class="popover-title" id="popover-title"></h3>
+      <p class="popover-desc" id="popover-desc"></p>
+      <div class="popover-forms" id="popover-forms"></div>
+      <div class="popover-meta">
+        <span id="popover-dates"></span>
+        <span id="popover-week"></span>
+        <span id="popover-priority"></span>
+      </div>
+      <button class="popover-complete-btn" id="popover-complete">
+        Mark Complete
+      </button>
+    </div>
+    <div id="popover-overlay" class="popover-overlay" style="display:none"></div>
+  </div>
+</section>
+
+<!-- Frappe Gantt CDN -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/frappe-gantt@0.6.1/dist/frappe-gantt.css" />
+<script src="https://cdn.jsdelivr.net/npm/frappe-gantt@0.6.1/dist/frappe-gantt.min.js"></script>
+
+<style>
+  .section { padding: 3rem 1.5rem; }
+  .container { max-width: 1280px; margin: 0 auto; }
+  .section-header { margin-bottom: 1.5rem; }
+  .section-title {
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 800;
+    color: #e2e8f0;
+    margin-bottom: 0.5rem;
+  }
+  .section-subtitle {
+    font-size: 0.9rem;
+    color: #94a3b8;
+    max-width: 600px;
+  }
+
+  .gantt-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .gantt-legend {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: #94a3b8;
+  }
+  .legend-niw { color: #22d3ee; }
+  .legend-eb3 { color: #fbbf24; }
+  .legend-status { color: #a78bfa; }
+  .legend-both { color: #22d3ee; }
+  .legend-done { color: #4ade80; }
+
+  .gantt-view-toggle {
+    display: flex;
+    gap: 0.25rem;
+    background: var(--bg2);
+    padding: 3px;
+    border-radius: 6px;
+  }
+  .view-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.3rem 0.75rem;
+    background: none;
+    border: none;
+    color: #94a3b8;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .view-btn.active {
+    background: rgba(34, 211, 238, 0.15);
+    color: #22d3ee;
+  }
+
+  .gantt-no-date {
+    padding: 3rem;
+    text-align: center;
+    background: var(--bg2);
+    border: 1px dashed rgba(255,255,255,0.1);
+    border-radius: 10px;
+    color: #94a3b8;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+  }
+
+  #gantt-wrapper {
+    background: var(--bg2);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    overflow: hidden;
+    overflow-x: auto;
+  }
+
+  /* Override Frappe Gantt styles for dark theme */
+  :global(.gantt-container) {
+    background: var(--bg2) !important;
+  }
+  :global(.gantt .grid-background) { fill: #0c1120; }
+  :global(.gantt .grid-header) { fill: #111827; stroke: rgba(255,255,255,0.05); }
+  :global(.gantt .grid-row) { fill: transparent; }
+  :global(.gantt .grid-row:nth-child(even)) { fill: rgba(255,255,255,0.02); }
+  :global(.gantt .row-line) { stroke: rgba(255,255,255,0.04); }
+  :global(.gantt .tick) { stroke: rgba(255,255,255,0.06); }
+  :global(.gantt .today-highlight) { fill: rgba(34, 211, 238, 0.05); }
+  :global(.gantt .upper-text),
+  :global(.gantt .lower-text) { fill: #94a3b8; font-family: 'IBM Plex Mono', monospace; font-size: 11px; }
+  :global(.gantt .bar-label) { fill: #06080f; font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500; }
+  :global(.gantt .bar-progress) { fill: #4ade80; }
+  :global(.gantt .handle.progress) { fill: #22d3ee; }
+  :global(.gantt .arrow) { stroke: rgba(255,255,255,0.2); }
+
+  /* Task popover */
+  .task-popover {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--bg2);
+    border: 1px solid rgba(34, 211, 238, 0.25);
+    border-radius: 12px;
+    padding: 1.5rem;
+    width: min(480px, calc(100vw - 2rem));
+    z-index: 200;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  }
+  .popover-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 199;
+  }
+  .popover-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: none;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+    padding: 0.25rem;
+  }
+  .popover-close:hover { color: #e2e8f0; }
+  .popover-stream-badge {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 600;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    margin-bottom: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .popover-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    margin-bottom: 0.75rem;
+    font-family: 'Syne', sans-serif;
+  }
+  .popover-desc {
+    font-size: 0.875rem;
+    color: #94a3b8;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+  }
+  .popover-forms {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+  .popover-meta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: #94a3b8;
+  }
+  .popover-complete-btn {
+    width: 100%;
+    padding: 0.65rem;
+    background: rgba(74, 222, 128, 0.1);
+    border: 1px solid rgba(74, 222, 128, 0.3);
+    color: #4ade80;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .popover-complete-btn:hover { background: rgba(74, 222, 128, 0.2); }
+  .popover-complete-btn.completed {
+    background: rgba(74, 222, 128, 0.2);
+    border-color: rgba(74, 222, 128, 0.6);
+  }
+</style>
+
+<script>
+  // Gantt task templates embedded at build time
+  const TASK_TEMPLATES = JSON.parse(document.getElementById('gantt-task-data')?.textContent || '[]');
+
+  const STORAGE_KEY = 'gc-tracker-progress';
+  const START_DATE_KEY = 'gc-tracker-start-date';
+
+  const streamColors = {
+    niw:    '#22d3ee',
+    eb3:    '#fbbf24',
+    status: '#a78bfa',
+    both:   '#22d3ee',
+  };
+
+  function loadProgress() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+  }
+
+  function saveProgress(taskId, completed) {
+    const progress = loadProgress();
+    progress[taskId] = { completed, timestamp: new Date().toISOString() };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    document.dispatchEvent(new CustomEvent('gc-progress-update'));
+  }
+
+  function addDays(dateStr, days) {
+    const d = new Date(dateStr);
+    d.setDate(d.getDate() + days);
+    return d.toISOString().split('T')[0];
+  }
+
+  function resolveTaskDates(templates, startDate) {
+    return templates.map(t => ({
+      ...t,
+      start: addDays(startDate, t.offsetStart),
+      end:   addDays(startDate, t.offsetEnd),
+    }));
+  }
+
+  let ganttInstance = null;
+  let currentTasks = [];
+
+  function renderGantt(startDate) {
+    const progress = loadProgress();
+    currentTasks = resolveTaskDates(TASK_TEMPLATES, startDate);
+
+    const ganttData = currentTasks.map(t => ({
+      id: t.id,
+      name: t.name,
+      start: t.start,
+      end:   t.end,
+      progress: progress[t.id]?.completed ? 100 : (t.progress || 0),
+      custom_class: `stream-${t.stream}${progress[t.id]?.completed ? ' task-done' : ''}`,
+    }));
+
+    document.getElementById('gantt-no-date').style.display = 'none';
+    const wrapper = document.getElementById('gantt-wrapper');
+    wrapper.style.display = 'block';
+    const container = document.getElementById('gantt-container');
+    container.innerHTML = '';
+
+    // @ts-ignore — Frappe Gantt loaded via CDN
+    ganttInstance = new Gantt('#gantt-container', ganttData, {
+      view_mode: 'Week',
+      date_format: 'YYYY-MM-DD',
+      bar_height: 28,
+      bar_corner_radius: 4,
+      arrow_curve: 5,
+      padding: 18,
+      on_click: (task) => openPopover(task.id),
+      on_date_change: () => {},
+      on_progress_change: () => {},
+      on_view_change: () => {},
+      custom_popup_html: () => '',
+    });
+
+    applyGanttColors();
+    updateProgressStats();
+  }
+
+  function applyGanttColors() {
+    const progress = loadProgress();
+    document.querySelectorAll('.gantt .bar-group').forEach(group => {
+      const taskId = group.getAttribute('data-id');
+      if (!taskId) return;
+      const task = currentTasks.find(t => t.id === taskId);
+      if (!task) return;
+      const bar = group.querySelector('.bar');
+      if (!bar) return;
+      const color = progress[taskId]?.completed ? '#4ade80' : streamColors[task.stream] || '#22d3ee';
+      bar.setAttribute('fill', color);
+    });
+  }
+
+  function openPopover(taskId) {
+    const task = currentTasks.find(t => t.id === taskId);
+    if (!task) return;
+    const progress = loadProgress();
+    const done = !!progress[taskId]?.completed;
+
+    const streamLabels = { niw: 'EB2 NIW', eb3: 'EB3', status: 'F-1/Status', both: 'Both Streams' };
+    const priorityColors = { critical: '#f87171', high: '#fbbf24', medium: '#94a3b8' };
+
+    const badge = document.getElementById('popover-stream');
+    badge.textContent = streamLabels[task.stream] || task.stream;
+    badge.style.background = (streamColors[task.stream] || '#22d3ee') + '22';
+    badge.style.color = streamColors[task.stream] || '#22d3ee';
+    badge.style.border = `1px solid ${streamColors[task.stream] || '#22d3ee'}44`;
+
+    document.getElementById('popover-title').textContent = task.name;
+    document.getElementById('popover-desc').textContent = task.description;
+
+    const formsEl = document.getElementById('popover-forms');
+    formsEl.innerHTML = task.forms.map(f =>
+      `<span class="form-badge">${f}</span>`
+    ).join('');
+
+    document.getElementById('popover-dates').textContent = `📅 ${task.start} → ${task.end}`;
+    document.getElementById('popover-week').textContent = `Week ${task.week}`;
+    document.getElementById('popover-priority').textContent = `● ${task.priority.toUpperCase()}`;
+    document.getElementById('popover-priority').style.color = priorityColors[task.priority] || '#94a3b8';
+
+    const btn = document.getElementById('popover-complete');
+    btn.textContent = done ? '✓ Completed' : 'Mark Complete';
+    btn.classList.toggle('completed', done);
+    btn.onclick = () => {
+      saveProgress(task.id, !done);
+      closePopover();
+      const startDate = localStorage.getItem(START_DATE_KEY);
+      if (startDate) renderGantt(startDate);
+    };
+
+    document.getElementById('task-popover').style.display = 'block';
+    document.getElementById('popover-overlay').style.display = 'block';
+  }
+
+  function closePopover() {
+    document.getElementById('task-popover').style.display = 'none';
+    document.getElementById('popover-overlay').style.display = 'none';
+  }
+
+  function updateProgressStats() {
+    const progress = loadProgress();
+    const total = currentTasks.length;
+    const done = Object.values(progress).filter((v) => v.completed).length;
+    const criticalRemaining = currentTasks.filter(t =>
+      t.priority === 'critical' && !progress[t.id]?.completed
+    ).length;
+
+    document.getElementById('stat-total').textContent = total;
+    document.getElementById('stat-done').textContent = done;
+    document.getElementById('stat-critical').textContent = criticalRemaining;
+  }
+
+  // View toggle
+  document.querySelectorAll('.view-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (ganttInstance) {
+        ganttInstance.change_view_mode(btn.dataset.view);
+        applyGanttColors();
+      }
+    });
+  });
+
+  // Close popover
+  document.getElementById('popover-close').addEventListener('click', closePopover);
+  document.getElementById('popover-overlay').addEventListener('click', closePopover);
+
+  // Listen for start date changes from Hero component
+  document.addEventListener('gc-start-date-set', (e) => {
+    renderGantt(e.detail.startDate);
+  });
+
+  // Init from stored date
+  const stored = localStorage.getItem(START_DATE_KEY);
+  if (stored) {
+    const input = document.getElementById('start-date');
+    if (input) input.value = stored;
+    renderGantt(stored);
+  }
+</script>
+
+<!-- Pass task template data to client-side JS -->
+<script id="gantt-task-data" type="application/json" set:html={JSON.stringify(ganttTaskTemplates)}></script>

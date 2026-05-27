@@ -1,0 +1,178 @@
+---
+import { keyForms } from '../data/content.js';
+const eb3Forms = keyForms.filter(f => f.stream === 'eb3' || f.stream === 'both');
+---
+
+<section id="eb3" class="section">
+  <div class="container">
+    <div class="section-header">
+      <div class="stream-label stream-label-amber">Stream 2 — Parallel Track</div>
+      <h2 class="section-title" style="color:#fbbf24">EB3 Employer-Sponsored</h2>
+      <p class="section-subtitle">Via Welcome to Chinatown Inc. Pursue in parallel if WTC agrees by end of Week 6. Timeline is longer but provides a second pathway.</p>
+    </div>
+
+    <div class="eb3-grid">
+      <!-- Employer Outreach Strategy -->
+      <div class="card card-amber">
+        <h3 class="card-heading">WTC Sponsorship Strategy</h3>
+
+        <div class="strategy-step">
+          <div class="step-num">1</div>
+          <div>
+            <p class="step-title">Request Private Meeting</p>
+            <p class="step-desc">Schedule a 1:1 with WTC Executive Director — frame as a retention and mission alignment conversation, not a favor request.</p>
+          </div>
+        </div>
+        <div class="strategy-step">
+          <div class="step-num">2</div>
+          <div>
+            <p class="step-title">Frame as Mission-Aligned</p>
+            <p class="step-desc">WTC's mission is immigrant community development. Your AI curriculum work directly serves that mission. Sponsoring you = retaining specialized talent + continuing a key program.</p>
+          </div>
+        </div>
+        <div class="strategy-step">
+          <div class="step-num">3</div>
+          <div>
+            <p class="step-title">Present Cost/Process Summary</p>
+            <p class="step-desc">Bring a 1-page breakdown: PERM process timeline (12–18 months), attorney costs ($5,000–$10,000), and the fact that WTC bears most of the burden. Acknowledge this is a significant ask.</p>
+          </div>
+        </div>
+        <div class="strategy-step">
+          <div class="step-num">4</div>
+          <div>
+            <p class="step-title">Offer to Research Attorney Options</p>
+            <p class="step-desc">Suggest NYLAG or Immigrant Justice Corps as low-cost options that may reduce WTC's attorney fees. Offer to find grant funding for immigration costs (some foundations offer this).</p>
+          </div>
+        </div>
+
+        <div class="eb3-decision-gate">
+          <span class="gate-icon">⚠️</span>
+          <div>
+            <p class="gate-title">Decision Gate: End of Week 6</p>
+            <p class="gate-desc">If WTC has not committed to sponsorship by end of Week 6, deprioritize EB3 and focus 100% on NIW. Do not delay NIW filing waiting for EB3.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- PERM Process Overview -->
+      <div class="card card-amber">
+        <h3 class="card-heading">PERM Labor Certification Process</h3>
+        <p class="perm-note">WTC must complete PERM before filing I-140 for EB3. This is a multi-step DOL process — not USCIS.</p>
+
+        <div class="perm-steps">
+          {[
+            { step: "Prevailing Wage Determination", timeline: "3–6 months", who: "WTC / DOL", desc: "WTC requests prevailing wage from DOL for your job title. Sets minimum salary WTC must pay." },
+            { step: "Job Advertisement (Recruitment)", timeline: "30–60 days", who: "WTC", desc: "WTC must advertise the job widely (Sunday newspapers, job boards) and document that no qualified US workers applied. You cannot be preferred." },
+            { step: "File ETA-9089 (PERM)", timeline: "6–12 months processing", who: "WTC / Attorney", desc: "Attorney files PERM application with DOL. If audited, can add 6–12 months." },
+            { step: "File I-140 (EB3)", timeline: "6–12 months (or 45 days premium)", who: "WTC", desc: "After PERM approved, WTC files I-140 with USCIS." },
+            { step: "Wait for Priority Date", timeline: "Years (Ghana backlog)", who: "Both", desc: "Check monthly Visa Bulletin. Ghana EB3 has multi-year backlog. Cannot file I-485 until priority date is current." },
+          ].map((s, i) => (
+            <div class="perm-step">
+              <div class="perm-step-num">{i + 1}</div>
+              <div>
+                <div class="perm-step-header">
+                  <span class="perm-step-name">{s.step}</span>
+                  <span class="perm-step-timeline">{s.timeline}</span>
+                </div>
+                <p class="perm-step-desc">{s.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- EB3 Forms -->
+    <div class="forms-section">
+      <h3 class="forms-heading">EB3 Key Forms</h3>
+      <div class="forms-grid">
+        {eb3Forms.map(f => (
+          <div class="form-card">
+            <div class="form-badge" style="margin-bottom:0.5rem">{f.form}</div>
+            <p class="form-purpose">{f.purpose}</p>
+            <p class="form-who">{f.who}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .section { padding: 3rem 1.5rem; }
+  .container { max-width: 1280px; margin: 0 auto; }
+  .section-header { margin-bottom: 2rem; }
+  .section-title { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 800; margin-bottom: 0.5rem; }
+  .section-subtitle { font-size: 0.9rem; color: #94a3b8; max-width: 640px; }
+  .stream-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.4rem; }
+  .stream-label-amber { color: #fbbf24; }
+
+  .eb3-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  .card-heading { font-size: 1rem; font-weight: 700; color: #e2e8f0; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.06); }
+
+  .strategy-step { display: flex; gap: 0.75rem; margin-bottom: 0.875rem; align-items: flex-start; }
+  .step-num {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    background: rgba(251,191,36,0.15);
+    color: #fbbf24;
+    border-radius: 50%;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step-title { font-size: 0.875rem; font-weight: 600; color: #e2e8f0; margin-bottom: 0.25rem; }
+  .step-desc { font-size: 0.8rem; color: #94a3b8; line-height: 1.5; }
+
+  .eb3-decision-gate {
+    display: flex;
+    gap: 0.75rem;
+    background: rgba(251,191,36,0.06);
+    border: 1px solid rgba(251,191,36,0.25);
+    border-radius: 8px;
+    padding: 0.875rem;
+    margin-top: 1rem;
+    align-items: flex-start;
+  }
+  .gate-icon { font-size: 1.25rem; flex-shrink: 0; }
+  .gate-title { font-family: 'Syne', sans-serif; font-size: 0.875rem; font-weight: 700; color: #fbbf24; margin-bottom: 0.25rem; }
+  .gate-desc { font-size: 0.8rem; color: #94a3b8; line-height: 1.5; }
+
+  .perm-note { font-size: 0.82rem; color: #94a3b8; margin-bottom: 1.25rem; line-height: 1.5; }
+  .perm-steps { display: flex; flex-direction: column; gap: 0.875rem; }
+  .perm-step { display: flex; gap: 0.75rem; align-items: flex-start; }
+  .perm-step-num {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    background: rgba(251,191,36,0.12);
+    color: #fbbf24;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .perm-step-header { display: flex; gap: 0.5rem; align-items: baseline; flex-wrap: wrap; margin-bottom: 0.2rem; }
+  .perm-step-name { font-size: 0.85rem; font-weight: 600; color: #e2e8f0; }
+  .perm-step-timeline { font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; color: #fbbf24; }
+  .perm-step-desc { font-size: 0.78rem; color: #94a3b8; line-height: 1.5; }
+
+  .forms-section { margin-top: 0.5rem; }
+  .forms-heading { font-size: 1rem; font-weight: 700; color: #e2e8f0; margin-bottom: 0.875rem; }
+  .forms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem; }
+  .form-card { background: var(--bg2); border: 1px solid rgba(251,191,36,0.15); border-radius: 8px; padding: 1rem; }
+  .form-purpose { font-size: 0.8rem; color: #e2e8f0; margin-bottom: 0.35rem; line-height: 1.5; }
+  .form-who { font-size: 0.75rem; color: #94a3b8; font-family: 'IBM Plex Mono', monospace; }
+</style>

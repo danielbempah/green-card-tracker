@@ -1,0 +1,182 @@
+---
+import { legalResources } from '../data/content.js';
+---
+
+<section id="attorney" class="section">
+  <div class="container">
+    <div class="section-header">
+      <div class="stream-label stream-label-violet">Free & Low-Cost in NYC</div>
+      <h2 class="section-title" style="color:#a78bfa">Legal Help & Attorney Resources</h2>
+      <p class="section-subtitle">You do not need a paid attorney for the NIW self-petition — but professional review of your petition letter before filing is strongly recommended.</p>
+    </div>
+
+    <!-- When to See an Attorney -->
+    <div class="attorney-when card card-violet">
+      <h3 class="card-heading">When You NEED an Attorney</h3>
+      <div class="when-grid">
+        {[
+          { icon: "🚨", text: "Before changing visa status (especially if considering J-1 — 212(e) rule can block your green card)" },
+          { icon: "🚨", text: "If you receive a Request for Evidence (RFE) from USCIS — respond carefully with legal guidance" },
+          { icon: "⚠️", text: "For final review of your NIW petition letter before filing (even a 1-hour consult is worth it)" },
+          { icon: "⚠️", text: "If you have any prior immigration violations, overstays, or visa denials" },
+          { icon: "⚠️", text: "For EB3 employer-sponsor process — WTC will need an immigration attorney" },
+          { icon: "💡", text: "To discuss your specific grace period situation and bridge program options with Bard DSO first, then attorney if unclear" },
+        ].map(item => (
+          <div class={`when-item when-${item.icon === '🚨' ? 'critical' : item.icon === '⚠️' ? 'warning' : 'info'}`}>
+            <span class="when-icon">{item.icon}</span>
+            <p>{item.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Legal Resources -->
+    <h3 class="resources-heading">NYC Free & Low-Cost Immigration Legal Resources</h3>
+    <div class="resources-grid">
+      {legalResources.map(resource => (
+        <a
+          href={resource.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class={`resource-card resource-${resource.type}`}
+        >
+          <div class="resource-header">
+            <span class="resource-name">{resource.name}</span>
+            <span class={`resource-type-badge type-${resource.type}`}>{resource.type}</span>
+          </div>
+          <p class="resource-desc">{resource.description}</p>
+          <span class="resource-link-arrow">↗</span>
+        </a>
+      ))}
+    </div>
+
+    <!-- Self-Research Resources -->
+    <div class="self-research card card-violet">
+      <h3 class="card-heading">Self-Research Resources</h3>
+      <div class="self-research-grid">
+        {[
+          { name: "ILW.com Forums", url: "https://www.ilw.com", desc: "Immigration lawyer community forums — search for NIW case reports and RFE responses" },
+          { name: "Murthy Law Firm Blog", url: "https://www.murthy.com", desc: "Detailed articles on NIW strategy, Dhanasar analysis, and AOS procedures" },
+          { name: "USCIS Policy Manual", url: "https://www.uscis.gov/policy-manual", desc: "Official source — Chapter 5 covers EB2 National Interest Waivers" },
+          { name: "Visa Bulletin (Monthly)", url: "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html", desc: "Check Ghana EB2/EB3 priority dates monthly — required to know when to file I-485" },
+          { name: "myUSCIS Account", url: "https://my.uscis.gov", desc: "Create account to track case status, set up alerts, and receive receipt notices" },
+        ].map(res => (
+          <a href={res.url} target="_blank" rel="noopener noreferrer" class="self-res-item">
+            <div class="self-res-name">{res.name} ↗</div>
+            <p class="self-res-desc">{res.desc}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <!-- Attorney Consultation Tips -->
+    <div class="consult-tips card card-violet">
+      <h3 class="card-heading">How to Get the Most from a Free Legal Consult</h3>
+      <div class="tips-list">
+        {[
+          "Bring your complete document packet — diplomas, transcripts, employment letters, certificates",
+          "Prepare a 1-page summary of your NIW endeavor (AI equity + MSME) before the meeting",
+          "Ask specifically: 'Is my Prong 2 evidence sufficient? What else should I add?'",
+          "Ask: 'Do I have any issues with my current F-1 status or grace period that could complicate the petition?'",
+          "Get the attorney's feedback in writing (even a bullet-point email summary) for your records",
+          "NYLAG and CUNY Citizenship Now! both offer limited scope representation — you can use them for petition review only, not full representation",
+        ].map(tip => (
+          <div class="tip-item">
+            <span class="tip-dot">→</span>
+            <p>{tip}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .section { padding: 3rem 1.5rem; }
+  .container { max-width: 1280px; margin: 0 auto; }
+  .section-header { margin-bottom: 2rem; }
+  .section-title { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 800; margin-bottom: 0.5rem; }
+  .section-subtitle { font-size: 0.9rem; color: #94a3b8; max-width: 640px; }
+  .stream-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.4rem; }
+  .stream-label-violet { color: #a78bfa; }
+
+  .attorney-when { margin-bottom: 2rem; }
+  .card-heading { font-size: 1rem; font-weight: 700; color: #e2e8f0; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.06); }
+
+  .when-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0.625rem; }
+  .when-item {
+    display: flex;
+    gap: 0.6rem;
+    padding: 0.75rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    color: #e2e8f0;
+    line-height: 1.5;
+    align-items: flex-start;
+  }
+  .when-critical { background: rgba(248,113,113,0.07); border: 1px solid rgba(248,113,113,0.2); }
+  .when-warning { background: rgba(251,191,36,0.06); border: 1px solid rgba(251,191,36,0.18); }
+  .when-info { background: rgba(167,139,250,0.06); border: 1px solid rgba(167,139,250,0.18); }
+  .when-icon { flex-shrink: 0; }
+
+  .resources-heading { font-size: 1.1rem; font-weight: 700; color: #e2e8f0; margin-bottom: 0.875rem; }
+  .resources-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.875rem; margin-bottom: 1.5rem; }
+
+  .resource-card {
+    display: block;
+    background: var(--bg2);
+    border-radius: 10px;
+    padding: 1.25rem;
+    text-decoration: none;
+    transition: border-color 0.2s, transform 0.15s;
+    position: relative;
+    padding-bottom: 2.5rem;
+  }
+  .resource-free { border: 1px solid rgba(74,222,128,0.25); }
+  .resource-low-cost { border: 1px solid rgba(251,191,36,0.2); }
+  .resource-card:hover { transform: translateY(-2px); }
+  .resource-free:hover { border-color: rgba(74,222,128,0.5); }
+  .resource-low-cost:hover { border-color: rgba(251,191,36,0.4); }
+
+  .resource-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.625rem; }
+  .resource-name { font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700; color: #e2e8f0; }
+  .resource-type-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.62rem;
+    font-weight: 600;
+    padding: 0.2rem 0.4rem;
+    border-radius: 3px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    text-transform: uppercase;
+  }
+  .type-free { background: rgba(74,222,128,0.12); color: #4ade80; border: 1px solid rgba(74,222,128,0.3); }
+  .type-low-cost { background: rgba(251,191,36,0.1); color: #fbbf24; border: 1px solid rgba(251,191,36,0.3); }
+  .resource-desc { font-size: 0.8rem; color: #94a3b8; line-height: 1.5; }
+  .resource-link-arrow {
+    position: absolute;
+    bottom: 1rem;
+    right: 1.25rem;
+    color: #a78bfa;
+    font-size: 1rem;
+  }
+
+  .self-research { margin-bottom: 1.5rem; }
+  .self-research-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.625rem; }
+  .self-res-item {
+    display: block;
+    background: var(--bg3);
+    border-radius: 6px;
+    padding: 0.875rem;
+    text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.05);
+    transition: border-color 0.2s;
+  }
+  .self-res-item:hover { border-color: rgba(167,139,250,0.3); }
+  .self-res-name { font-size: 0.85rem; font-weight: 600; color: #a78bfa; margin-bottom: 0.25rem; }
+  .self-res-desc { font-size: 0.78rem; color: #94a3b8; line-height: 1.5; }
+
+  .tips-list { display: flex; flex-direction: column; gap: 0.625rem; }
+  .tip-item { display: flex; gap: 0.5rem; font-size: 0.875rem; color: #e2e8f0; line-height: 1.5; }
+  .tip-dot { color: #a78bfa; flex-shrink: 0; font-weight: 700; }
+</style>

@@ -1,0 +1,342 @@
+---
+import { criticalWarnings } from '../data/content.js';
+---
+
+<section id="overview" class="hero">
+  <div class="container">
+    <!-- Name & Status -->
+    <div class="hero-header">
+      <div class="hero-identity">
+        <p class="hero-label">Green Card Strategy Dashboard</p>
+        <h1 class="hero-name">Daniel Kwaku Bempah Quansah</h1>
+        <p class="hero-subtitle">Brooklyn, NY · F-1 Student Visa · Ghanaian National</p>
+      </div>
+      <div class="hero-status-badge">
+        <span class="status-dot"></span>
+        <span>Filing in Progress</span>
+      </div>
+    </div>
+
+    <!-- Route Badges -->
+    <div class="route-badges">
+      <div class="route-badge route-badge-cyan">
+        <span class="route-badge-label">Stream 1</span>
+        <span class="route-badge-title">EB2 NIW</span>
+        <span class="route-badge-sub">Self-Petitioned</span>
+      </div>
+      <div class="route-badge-divider">+</div>
+      <div class="route-badge route-badge-amber">
+        <span class="route-badge-label">Stream 2</span>
+        <span class="route-badge-title">EB3 Employer</span>
+        <span class="route-badge-sub">Welcome to Chinatown</span>
+      </div>
+    </div>
+
+    <!-- Start Date Setter -->
+    <div class="start-date-card">
+      <label for="start-date" class="start-date-label">
+        Set Filing Start Date
+        <span class="start-date-hint">All Gantt + calendar dates auto-calculate from this</span>
+      </label>
+      <div class="start-date-row">
+        <input type="date" id="start-date" class="start-date-input" />
+        <button id="apply-date" class="btn-primary">Apply</button>
+        <a id="ics-download" href="#" class="btn-secondary" style="display:none">
+          📅 Download Calendar (.ics)
+        </a>
+      </div>
+      <p id="start-date-display" class="start-date-display"></p>
+    </div>
+
+    <!-- Critical Warnings -->
+    <div class="warnings-grid">
+      {criticalWarnings.filter(w => w.level === 'critical').map(w => (
+        <div class="warning-card warning-critical">
+          <span class="warning-icon">{w.icon}</span>
+          <div>
+            <p class="warning-title">{w.title}</p>
+            <p class="warning-body">{w.body}</p>
+          </div>
+        </div>
+      ))}
+      {criticalWarnings.filter(w => w.level === 'warning').map(w => (
+        <div class="warning-card warning-caution">
+          <span class="warning-icon">{w.icon}</span>
+          <div>
+            <p class="warning-title">{w.title}</p>
+            <p class="warning-body">{w.body}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <!-- Progress Summary (populated by JS) -->
+    <div class="progress-summary" id="progress-summary">
+      <div class="progress-stat">
+        <span class="progress-stat-num" id="stat-total">–</span>
+        <span class="progress-stat-label">Total Tasks</span>
+      </div>
+      <div class="progress-stat">
+        <span class="progress-stat-num" id="stat-done" style="color:var(--green)">–</span>
+        <span class="progress-stat-label">Completed</span>
+      </div>
+      <div class="progress-stat">
+        <span class="progress-stat-num" id="stat-critical" style="color:var(--red)">–</span>
+        <span class="progress-stat-label">Critical Remaining</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding: 4rem 1.5rem 2rem;
+  }
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+  .hero-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .hero-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    color: #22d3ee;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  .hero-name {
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 800;
+    color: #e2e8f0;
+    margin-bottom: 0.25rem;
+  }
+  .hero-subtitle {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    color: #94a3b8;
+  }
+  .hero-status-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(74, 222, 128, 0.1);
+    border: 1px solid rgba(74, 222, 128, 0.3);
+    padding: 0.5rem 1rem;
+    border-radius: 100px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    color: #4ade80;
+    white-space: nowrap;
+    align-self: flex-start;
+  }
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #4ade80;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .route-badges {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+  .route-badge {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 1.5rem;
+    border-radius: 10px;
+    min-width: 160px;
+  }
+  .route-badge-cyan {
+    background: rgba(34, 211, 238, 0.08);
+    border: 1px solid rgba(34, 211, 238, 0.3);
+  }
+  .route-badge-amber {
+    background: rgba(251, 191, 36, 0.08);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+  }
+  .route-badge-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #94a3b8;
+  }
+  .route-badge-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    margin: 0.15rem 0;
+  }
+  .route-badge-cyan .route-badge-title { color: #22d3ee; }
+  .route-badge-amber .route-badge-title { color: #fbbf24; }
+  .route-badge-sub {
+    font-size: 0.75rem;
+    color: #94a3b8;
+  }
+  .route-badge-divider {
+    font-size: 1.5rem;
+    color: #94a3b8;
+    font-weight: 300;
+  }
+
+  .start-date-card {
+    background: var(--bg2);
+    border: 1px solid rgba(34, 211, 238, 0.15);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .start-date-label {
+    display: block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #22d3ee;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.15rem;
+  }
+  .start-date-hint {
+    display: block;
+    font-size: 0.7rem;
+    color: #94a3b8;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+    margin-bottom: 0.75rem;
+  }
+  .start-date-row {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .start-date-input {
+    background: var(--bg3);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #e2e8f0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.9rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .start-date-input:focus {
+    border-color: rgba(34, 211, 238, 0.5);
+  }
+  .start-date-input::-webkit-calendar-picker-indicator {
+    filter: invert(0.7);
+  }
+  .btn-primary {
+    background: #22d3ee;
+    color: #06080f;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-secondary {
+    background: rgba(34, 211, 238, 0.1);
+    color: #22d3ee;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .btn-secondary:hover { background: rgba(34, 211, 238, 0.2); }
+  .start-date-display {
+    margin-top: 0.5rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    color: #4ade80;
+  }
+
+  .warnings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+  .warning-card {
+    display: flex;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-radius: 8px;
+    align-items: flex-start;
+  }
+  .warning-critical {
+    background: rgba(248, 113, 113, 0.08);
+    border: 1px solid rgba(248, 113, 113, 0.3);
+  }
+  .warning-caution {
+    background: rgba(251, 191, 36, 0.06);
+    border: 1px solid rgba(251, 191, 36, 0.25);
+  }
+  .warning-icon { font-size: 1.25rem; flex-shrink: 0; margin-top: 0.1rem; }
+  .warning-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    margin-bottom: 0.25rem;
+  }
+  .warning-body {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    line-height: 1.5;
+  }
+
+  .progress-summary {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .progress-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .progress-stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: #22d3ee;
+    line-height: 1;
+  }
+  .progress-stat-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+</style>

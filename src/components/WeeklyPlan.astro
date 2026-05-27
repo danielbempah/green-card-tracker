@@ -1,0 +1,345 @@
+---
+import { weeklyTasks, streamColors, priorityColors } from '../data/tasks.js';
+---
+
+<section id="weekly" class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Week-by-Week Task Plan</h2>
+      <p class="section-subtitle">Check off tasks as you complete them — progress is saved in your browser.</p>
+    </div>
+
+    <div class="weekly-filters">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="niw" style="--fc:#22d3ee">EB2 NIW</button>
+      <button class="filter-btn" data-filter="eb3" style="--fc:#fbbf24">EB3</button>
+      <button class="filter-btn" data-filter="status" style="--fc:#a78bfa">F-1 Status</button>
+      <button class="filter-btn" data-filter="both" style="--fc:#22d3ee">Both</button>
+      <button class="filter-btn" data-filter="critical" style="--fc:#f87171">Critical Only</button>
+    </div>
+
+    <div class="weeks-list" id="weeks-list">
+      {weeklyTasks.map(week => (
+        <details class="week-accordion" data-week={week.week}>
+          <summary class="week-summary">
+            <div class="week-summary-inner">
+              <span class="week-label">{week.label}</span>
+              <div class="week-meta">
+                <span class="week-progress-text" data-week-prog={week.week}>
+                  0 / {week.tasks.length}
+                </span>
+                <span class="week-chevron">▼</span>
+              </div>
+            </div>
+            <div class="week-progress-bar">
+              <div class="week-progress-fill" data-week-fill={week.week} style="width:0%"></div>
+            </div>
+          </summary>
+
+          <div class="week-tasks">
+            {week.tasks.map(task => (
+              <label
+                class="task-item"
+                data-task-id={task.id}
+                data-stream={task.stream}
+                data-priority={task.priority}
+              >
+                <input type="checkbox" class="task-checkbox" data-task-id={task.id} />
+                <div class="task-content">
+                  <span class="task-text">{task.text}</span>
+                  <div class="task-tags">
+                    <span
+                      class="stream-tag"
+                      style={`background:${streamColors[task.stream]?.bg};color:${streamColors[task.stream]?.color};border-color:${streamColors[task.stream]?.color}33`}
+                    >
+                      {streamColors[task.stream]?.label}
+                    </span>
+                    <span
+                      class="priority-tag"
+                      style={`color:${priorityColors[task.priority]}`}
+                    >
+                      {task.priority}
+                    </span>
+                    {task.forms.map(f => (
+                      <span class="form-badge">{f}</span>
+                    ))}
+                  </div>
+                </div>
+              </label>
+            ))}
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .section { padding: 3rem 1.5rem; }
+  .container { max-width: 1280px; margin: 0 auto; }
+  .section-header { margin-bottom: 1.5rem; }
+  .section-title { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 800; color: #e2e8f0; margin-bottom: 0.5rem; }
+  .section-subtitle { font-size: 0.9rem; color: #94a3b8; }
+
+  .weekly-filters {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+  .filter-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.35rem 0.75rem;
+    background: var(--bg2);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #94a3b8;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .filter-btn:hover { color: var(--fc, #22d3ee); border-color: var(--fc, #22d3ee); }
+  .filter-btn.active { color: var(--fc, #22d3ee); border-color: var(--fc, #22d3ee); background: color-mix(in srgb, var(--fc, #22d3ee) 10%, transparent); }
+
+  .weeks-list { display: flex; flex-direction: column; gap: 0.75rem; }
+
+  .week-accordion {
+    background: var(--bg2);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .week-accordion[open] { border-color: rgba(34,211,238,0.2); }
+
+  .week-summary {
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+    padding: 0;
+  }
+  .week-summary::-webkit-details-marker { display: none; }
+
+  .week-summary-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.25rem 0.75rem;
+    gap: 1rem;
+  }
+  .week-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #e2e8f0;
+  }
+  .week-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+  }
+  .week-progress-text {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: #94a3b8;
+  }
+  .week-chevron {
+    font-size: 0.6rem;
+    color: #94a3b8;
+    transition: transform 0.2s;
+  }
+  details[open] .week-chevron { transform: rotate(180deg); }
+
+  .week-progress-bar {
+    height: 2px;
+    background: rgba(255,255,255,0.06);
+    margin: 0 1.25rem 0;
+    border-radius: 1px;
+  }
+  .week-progress-fill {
+    height: 100%;
+    background: #4ade80;
+    border-radius: 1px;
+    transition: width 0.3s ease;
+  }
+
+  .week-tasks {
+    display: flex;
+    flex-direction: column;
+    padding: 0.5rem 0.5rem 0.75rem;
+    border-top: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .task-item {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s;
+    align-items: flex-start;
+  }
+  .task-item:hover { background: rgba(255,255,255,0.03); }
+  .task-item.hidden { display: none; }
+
+  .task-checkbox {
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    border-radius: 3px;
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .task-checkbox:checked {
+    background: #4ade80;
+    border-color: #4ade80;
+    background-image: url("data:image/svg+xml,%3Csvg width='10' height='8' viewBox='0 0 10 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 4L4 7L9 1' stroke='%2306080f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 10px;
+  }
+
+  .task-content { flex: 1; min-width: 0; }
+  .task-text {
+    display: block;
+    font-size: 0.875rem;
+    color: #e2e8f0;
+    line-height: 1.5;
+    margin-bottom: 0.35rem;
+    transition: color 0.15s, text-decoration 0.15s;
+  }
+  .task-item:has(.task-checkbox:checked) .task-text {
+    color: #94a3b8;
+    text-decoration: line-through;
+  }
+
+  .task-tags {
+    display: flex;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .stream-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 600;
+    padding: 0.15rem 0.4rem;
+    border-radius: 3px;
+    border: 1px solid;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .priority-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+</style>
+
+<script>
+  const STORAGE_KEY = 'gc-tracker-progress';
+
+  function loadProgress() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+  }
+  function saveProgress(taskId, completed) {
+    const progress = loadProgress();
+    progress[taskId] = { completed, timestamp: new Date().toISOString() };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    document.dispatchEvent(new CustomEvent('gc-progress-update'));
+  }
+
+  function restoreCheckboxes() {
+    const progress = loadProgress();
+    document.querySelectorAll('.task-checkbox').forEach(cb => {
+      const id = cb.dataset.taskId;
+      if (progress[id]?.completed) cb.checked = true;
+    });
+  }
+
+  function updateWeekProgress(weekNum) {
+    const weekEl = document.querySelector(`[data-week="${weekNum}"]`);
+    if (!weekEl) return;
+    const checkboxes = weekEl.querySelectorAll('.task-checkbox');
+    const total = checkboxes.length;
+    const done = [...checkboxes].filter(c => c.checked).length;
+    const pct = total ? (done / total) * 100 : 0;
+
+    const fill = weekEl.querySelector(`[data-week-fill="${weekNum}"]`);
+    const prog = weekEl.querySelector(`[data-week-prog="${weekNum}"]`);
+    if (fill) fill.style.width = pct + '%';
+    if (prog) prog.textContent = `${done} / ${total}`;
+  }
+
+  function updateAllWeekProgress() {
+    document.querySelectorAll('[data-week]').forEach(el => {
+      updateWeekProgress(el.dataset.week);
+    });
+  }
+
+  function updateGlobalStats() {
+    const progress = loadProgress();
+    const allCheckboxes = document.querySelectorAll('.task-checkbox');
+    const total = allCheckboxes.length;
+    const done = Object.values(progress).filter(v => v.completed).length;
+
+    const criticalRemaining = [...document.querySelectorAll('[data-priority="critical"] .task-checkbox')]
+      .filter(c => !c.checked).length;
+
+    const statTotal = document.getElementById('stat-total');
+    const statDone = document.getElementById('stat-done');
+    const statCritical = document.getElementById('stat-critical');
+    if (statTotal) statTotal.textContent = total;
+    if (statDone) statDone.textContent = done;
+    if (statCritical) statCritical.textContent = criticalRemaining;
+  }
+
+  // Wire up checkboxes
+  document.querySelectorAll('.task-checkbox').forEach(cb => {
+    cb.addEventListener('change', () => {
+      saveProgress(cb.dataset.taskId, cb.checked);
+      const weekEl = cb.closest('[data-week]');
+      if (weekEl) updateWeekProgress(weekEl.dataset.week);
+      updateGlobalStats();
+    });
+  });
+
+  // Filter buttons
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.filter;
+
+      document.querySelectorAll('.task-item').forEach(item => {
+        if (filter === 'all') {
+          item.classList.remove('hidden');
+        } else if (filter === 'critical') {
+          item.classList.toggle('hidden', item.dataset.priority !== 'critical');
+        } else {
+          item.classList.toggle('hidden', item.dataset.stream !== filter);
+        }
+      });
+    });
+  });
+
+  restoreCheckboxes();
+  updateAllWeekProgress();
+  updateGlobalStats();
+
+  document.addEventListener('gc-progress-update', () => {
+    restoreCheckboxes();
+    updateAllWeekProgress();
+    updateGlobalStats();
+  });
+</script>

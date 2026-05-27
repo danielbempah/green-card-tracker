@@ -1,0 +1,213 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import GanttChart from '../components/GanttChart.astro';
+import RouteComparison from '../components/RouteComparison.astro';
+import NIWSection from '../components/NIWSection.astro';
+import EB3Section from '../components/EB3Section.astro';
+import F1StatusGuide from '../components/F1StatusGuide.astro';
+import WeeklyPlan from '../components/WeeklyPlan.astro';
+import Calendar from '../components/Calendar.astro';
+import AttorneyGuide from '../components/AttorneyGuide.astro';
+---
+
+<Base>
+  <Nav />
+  <main>
+    <Hero />
+    <div class="section-divider"></div>
+    <GanttChart />
+    <div class="section-divider"></div>
+    <RouteComparison />
+    <div class="section-divider"></div>
+    <NIWSection />
+    <div class="section-divider"></div>
+    <EB3Section />
+    <div class="section-divider"></div>
+    <F1StatusGuide />
+    <div class="section-divider"></div>
+    <WeeklyPlan />
+    <div class="section-divider"></div>
+    <Calendar />
+    <div class="section-divider"></div>
+    <AttorneyGuide />
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p class="footer-name">Daniel Kwaku Bempah Quansah</p>
+      <p class="footer-note">Personal green card strategy dashboard. Not legal advice. Verify all USCIS information at <a href="https://www.uscis.gov" target="_blank" rel="noopener noreferrer">uscis.gov</a>.</p>
+      <p class="footer-built">Built with Astro + Tailwind · Deployed on GitHub Pages</p>
+    </div>
+  </footer>
+</Base>
+
+<!-- Global client-side orchestration: start date, ICS, and Gantt sync -->
+<script>
+  const STORAGE_KEY = 'gc-tracker-progress';
+  const START_DATE_KEY = 'gc-tracker-start-date';
+
+  function formatDateDisplay(dateStr) {
+    const d = new Date(dateStr + 'T00:00:00');
+    return d.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  }
+
+  function addDays(dateStr, days) {
+    const d = new Date(dateStr + 'T00:00:00');
+    d.setDate(d.getDate() + days);
+    return d.toISOString().split('T')[0];
+  }
+
+  function toICSDate(dateStr) {
+    return dateStr.replace(/-/g, '') + 'T090000Z';
+  }
+
+  function generateICS(tasks) {
+    const streamEmoji = { niw: '🟢', eb3: '🟡', status: '🟣', both: '🔵' };
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Green Card Tracker//Daniel Quansah//EN',
+      'X-WR-CALNAME:Green Card Filing Plan',
+      'X-WR-CALDESC:8-week green card filing timeline for Daniel Quansah',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+    ];
+
+    tasks.forEach(task => {
+      const emoji = streamEmoji[task.stream] || '🔵';
+      const desc = task.description.replace(/[,;\\]/g, '\\$&').replace(/\n/g, '\\n');
+      const formStr = task.forms.length ? '\\n\\nForms: ' + task.forms.join(', ') : '';
+      lines.push(
+        'BEGIN:VEVENT',
+        `UID:${task.id}@greencard-tracker-danielquansah`,
+        `DTSTART:${toICSDate(task.start)}`,
+        `DTEND:${toICSDate(task.end)}`,
+        `SUMMARY:${emoji} ${task.name}`,
+        `DESCRIPTION:${desc}${formStr}`,
+        `CATEGORIES:${task.stream.toUpperCase()}\\,WEEK-${task.week}`,
+        `PRIORITY:${task.priority === 'critical' ? 1 : task.priority === 'high' ? 3 : 5}`,
+        'STATUS:CONFIRMED',
+        'END:VEVENT'
+      );
+    });
+
+    lines.push('END:VCALENDAR');
+    return lines.join('\r\n');
+  }
+
+  function triggerICSDownload(icsContent) {
+    const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.getElementById('ics-download');
+    if (link) {
+      link.href = url;
+      link.style.display = 'inline-flex';
+    }
+  }
+
+  function applyStartDate(dateStr) {
+    localStorage.setItem(START_DATE_KEY, dateStr);
+
+    const display = document.getElementById('start-date-display');
+    if (display) {
+      display.textContent = `✓ Start date set: ${formatDateDisplay(dateStr)}. Week 8 ends ${formatDateDisplay(addDays(dateStr, 56))}.`;
+    }
+
+    // Notify Gantt
+    document.dispatchEvent(new CustomEvent('gc-start-date-set', { detail: { startDate: dateStr } }));
+
+    // Generate ICS from task templates
+    const taskDataEl = document.getElementById('gantt-task-data');
+    if (taskDataEl) {
+      const templates = JSON.parse(taskDataEl.textContent || '[]');
+      const tasks = templates.map(t => ({
+        ...t,
+        start: addDays(dateStr, t.offsetStart),
+        end: addDays(dateStr, t.offsetEnd),
+      }));
+      const ics = generateICS(tasks);
+      triggerICSDownload(ics);
+    }
+
+    // Update grace period display in F1 section
+    const gracePeriodEl = document.getElementById('grace-period-display');
+    if (gracePeriodEl) {
+      const gracePeriodEnd = addDays('2026-05-27', 60); // 60 days from May 2026 graduation
+      gracePeriodEl.textContent = `Estimated F-1 grace period end: ${formatDateDisplay(gracePeriodEnd)} (confirm exact date with Bard DSO)`;
+      gracePeriodEl.style.color = '#f87171';
+    }
+  }
+
+  // Apply button handler
+  document.getElementById('apply-date')?.addEventListener('click', () => {
+    const input = document.getElementById('start-date');
+    if (input?.value) {
+      applyStartDate(input.value);
+    } else {
+      alert('Please select a start date first.');
+    }
+  });
+
+  // Also apply on Enter key
+  document.getElementById('start-date')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('apply-date')?.click();
+  });
+
+  // Restore on load
+  const stored = localStorage.getItem(START_DATE_KEY);
+  if (stored) {
+    const input = document.getElementById('start-date');
+    if (input) input.value = stored;
+    applyStartDate(stored);
+  }
+
+  // Update grace period display on load regardless
+  const gracePeriodEl = document.getElementById('grace-period-display');
+  if (gracePeriodEl && !stored) {
+    const gradDate = '2026-05-01'; // approximate — confirm with DSO
+    const gracePeriodEnd = addDays(gradDate, 60);
+    gracePeriodEl.textContent = `Estimated F-1 grace period end: ${formatDateDisplay(gracePeriodEnd)} — confirm exact date with Bard DSO.`;
+  }
+</script>
+
+<style>
+  main { min-height: 100vh; }
+
+  .section-divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+  }
+
+  .site-footer {
+    padding: 2.5rem 1.5rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    margin-top: 4rem;
+  }
+  .footer-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .footer-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #22d3ee;
+    margin-bottom: 0.5rem;
+  }
+  .footer-note {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    margin-bottom: 0.35rem;
+  }
+  .footer-note a { color: #22d3ee; text-decoration: none; }
+  .footer-note a:hover { text-decoration: underline; }
+  .footer-built {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    color: rgba(148, 163, 184, 0.5);
+  }
+</style>

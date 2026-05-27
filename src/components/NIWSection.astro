@@ -1,0 +1,250 @@
+---
+import { keyForms } from '../data/content.js';
+const niwForms = keyForms.filter(f => f.stream === 'niw' || f.stream === 'both');
+---
+
+<section id="niw" class="section">
+  <div class="container">
+    <div class="section-header">
+      <div class="stream-label stream-label-cyan">Stream 1 — Primary Track</div>
+      <h2 class="section-title" style="color:#22d3ee">EB2 National Interest Waiver</h2>
+      <p class="section-subtitle">Self-petitioned. No employer required. Based on your AI equity research, MSME work, and national-scope contributions.</p>
+    </div>
+
+    <!-- Key Qualifications -->
+    <div class="quals-grid">
+      <div class="card card-cyan">
+        <h3 class="card-heading">Your Qualifications</h3>
+        <div class="qual-list">
+          <div class="qual-item">
+            <span class="qual-icon">🎓</span>
+            <div>
+              <p class="qual-title">Dual MA (Advanced Degree)</p>
+              <p class="qual-sub">Global Studies — Bard College / International Relations — Central European University (May 2026)</p>
+            </div>
+          </div>
+          <div class="qual-item">
+            <span class="qual-icon">📚</span>
+            <div>
+              <p class="qual-title">Capstone Research</p>
+              <p class="qual-sub">"Cyborg Enterprises and the Urban Future: AI Adoption, MSME Resilience, and the Making of Resilient Cities"</p>
+            </div>
+          </div>
+          <div class="qual-item">
+            <span class="qual-icon">🏢</span>
+            <div>
+              <p class="qual-title">400+ MSMEs Trained</p>
+              <p class="qual-sub">Across 25 NYS Entrepreneurship Assistance Centers — statewide, not single-employer scope</p>
+            </div>
+          </div>
+          <div class="qual-item">
+            <span class="qual-icon">🔬</span>
+            <div>
+              <p class="qual-title">Research RA — Prof. Gayatri Spivak</p>
+              <p class="qual-sub">Columbia University (2021) — archival research supervisor</p>
+            </div>
+          </div>
+          <div class="qual-item">
+            <span class="qual-icon">🏆</span>
+            <div>
+              <p class="qual-title">Melton Foundation Global Solvers + OSUN Fellow</p>
+              <p class="qual-sub">International recognition — competitive selection programs</p>
+            </div>
+          </div>
+          <div class="qual-item">
+            <span class="qual-icon">🤖</span>
+            <div>
+              <p class="qual-title">Google AI Professional Certificate</p>
+              <p class="qual-sub">Establishes technical credibility in AI field</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-cyan">
+        <h3 class="card-heading">Petition Letter Structure</h3>
+        <div class="petition-structure">
+          <div class="petition-section">
+            <span class="petition-num">1</span>
+            <div>
+              <p class="petition-title">Introduction — Your Endeavor</p>
+              <p class="petition-desc">Frame: AI equity for immigrant MSMEs as a national economic priority. Lead with the 400+ MSME training reach.</p>
+            </div>
+          </div>
+          <div class="petition-section">
+            <span class="petition-num">2</span>
+            <div>
+              <p class="petition-title">Prong 1 — Substantial Merit & National Importance</p>
+              <p class="petition-desc">Connect AI equity → MSME resilience → US economic competitiveness. Cite policy frameworks (SBA, EDA).</p>
+            </div>
+          </div>
+          <div class="petition-section">
+            <span class="petition-num">3</span>
+            <div>
+              <p class="petition-title">Prong 2 — Well-Positioned to Advance</p>
+              <p class="petition-desc">Dual MA + capstone + Spivak RA + 8 years cross-sector experience + certifications. Quantify impact.</p>
+            </div>
+          </div>
+          <div class="petition-section">
+            <span class="petition-num">4</span>
+            <div>
+              <p class="petition-title">Prong 3 — Beneficial to Waive</p>
+              <p class="petition-desc">Multi-center statewide work cannot be confined to one employer. Self-petition preserves national scope.</p>
+            </div>
+          </div>
+          <div class="petition-section">
+            <span class="petition-num">5</span>
+            <div>
+              <p class="petition-title">Conclusion — Request for Approval</p>
+              <p class="petition-desc">Summarize why NIW is in the national interest. Affirm intent to continue work in the US.</p>
+            </div>
+          </div>
+        </div>
+        <div class="petition-note">
+          <span class="form-badge">Target: 8–12 pages</span>
+          <span>Double-spaced. No exhibits in the letter itself — attach separately.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recommendation Letters -->
+    <div class="card card-cyan rec-card">
+      <h3 class="card-heading">Recommendation Letter Targets (5 Required)</h3>
+      <div class="rec-grid">
+        {[
+          { name: "Prof. Gayatri Spivak", affil: "Columbia University", role: "Archival research supervisor (2021)", priority: "critical" },
+          { name: "Bard College Thesis Supervisor", affil: "Bard College / CEU", role: "Capstone research supervisor", priority: "critical" },
+          { name: "WTC Executive Director", affil: "Welcome to Chinatown Inc.", role: "Current employer — AI Training Coach", priority: "critical" },
+          { name: "Melton Foundation Program Officer", affil: "Melton Foundation", role: "Global Solvers program supervisor", priority: "high" },
+          { name: "OSUN / Bard Faculty Member", affil: "OSUN / Bard-CEU", role: "OSUN fellowship faculty", priority: "high" },
+        ].map(rec => (
+          <div class={`rec-item priority-border-${rec.priority}`}>
+            <div class="rec-name">{rec.name}</div>
+            <div class="rec-affil">{rec.affil}</div>
+            <div class="rec-role">{rec.role}</div>
+          </div>
+        ))}
+      </div>
+      <p class="rec-note">Send each writer a 1-page narrative summary of your NIW endeavor. Give 4–6 weeks lead time.</p>
+    </div>
+
+    <!-- Forms -->
+    <div class="forms-section">
+      <h3 class="forms-heading">NIW Filing Forms</h3>
+      <div class="forms-grid">
+        {niwForms.map(f => (
+          <div class={`form-card ${f.critical ? 'form-critical' : ''}`}>
+            <div class="form-number-large form-badge">{f.form}</div>
+            <p class="form-purpose">{f.purpose}</p>
+            <p class="form-who">{f.who}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .section { padding: 3rem 1.5rem; }
+  .container { max-width: 1280px; margin: 0 auto; }
+  .section-header { margin-bottom: 2rem; }
+  .section-title { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 800; margin-bottom: 0.5rem; }
+  .section-subtitle { font-size: 0.9rem; color: #94a3b8; max-width: 640px; }
+
+  .stream-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.4rem;
+  }
+  .stream-label-cyan { color: #22d3ee; }
+
+  .quals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  .card-heading {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .qual-list { display: flex; flex-direction: column; gap: 0.875rem; }
+  .qual-item { display: flex; gap: 0.75rem; align-items: flex-start; }
+  .qual-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 0.1rem; }
+  .qual-title { font-size: 0.875rem; font-weight: 500; color: #e2e8f0; margin-bottom: 0.15rem; }
+  .qual-sub { font-size: 0.78rem; color: #94a3b8; line-height: 1.5; }
+
+  .petition-structure { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem; }
+  .petition-section { display: flex; gap: 0.75rem; align-items: flex-start; }
+  .petition-num {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    background: rgba(34,211,238,0.15);
+    color: #22d3ee;
+    border-radius: 50%;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .petition-title { font-size: 0.85rem; font-weight: 600; color: #e2e8f0; margin-bottom: 0.15rem; }
+  .petition-desc { font-size: 0.78rem; color: #94a3b8; line-height: 1.5; }
+  .petition-note {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    font-size: 0.78rem;
+    color: #94a3b8;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .rec-card { margin-bottom: 1.25rem; }
+  .rec-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .rec-item {
+    background: var(--bg3);
+    border-radius: 8px;
+    padding: 0.875rem;
+    border-left: 3px solid;
+  }
+  .priority-border-critical { border-color: #f87171; }
+  .priority-border-high { border-color: #fbbf24; }
+  .rec-name { font-size: 0.875rem; font-weight: 600; color: #e2e8f0; margin-bottom: 0.2rem; }
+  .rec-affil { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; color: #22d3ee; margin-bottom: 0.2rem; }
+  .rec-role { font-size: 0.78rem; color: #94a3b8; }
+  .rec-note { font-size: 0.8rem; color: #94a3b8; }
+
+  .forms-section { margin-top: 1.25rem; }
+  .forms-heading { font-size: 1rem; font-weight: 700; color: #e2e8f0; margin-bottom: 0.875rem; }
+  .forms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.75rem;
+  }
+  .form-card {
+    background: var(--bg2);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 1rem;
+  }
+  .form-critical { border-color: rgba(248,113,113,0.25); }
+  .form-number-large { font-size: 0.9rem; margin-bottom: 0.5rem; }
+  .form-purpose { font-size: 0.8rem; color: #e2e8f0; margin-bottom: 0.35rem; line-height: 1.5; }
+  .form-who { font-size: 0.75rem; color: #94a3b8; font-family: 'IBM Plex Mono', monospace; }
+</style>

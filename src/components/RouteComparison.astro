@@ -1,0 +1,241 @@
+---
+import { routeComparison, dhanasarProngs } from '../data/content.js';
+---
+
+<section id="routes" class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Route Comparison: EB2 NIW vs EB3</h2>
+      <p class="section-subtitle">Both tracks pursued in parallel — NIW is the primary path.</p>
+    </div>
+
+    <!-- Side-by-side comparison -->
+    <div class="comparison-grid">
+      {Object.values(routeComparison).map(route => (
+        <div class={`card card-${route.color}`}>
+          <div class="route-card-header">
+            <div>
+              <p class="route-card-sub">{route.subtitle}</p>
+              <h3 class="route-card-title" style={`color: var(--${route.color})`}>{route.label}</h3>
+            </div>
+            <span class={`rec-badge rec-${route.color}`}>{route.recommendation.split(' — ')[0]}</span>
+          </div>
+
+          <div class="route-section">
+            <p class="route-section-label advantages">Advantages</p>
+            <ul class="route-list">
+              {route.advantages.map(a => (
+                <li class="route-list-item advantage-item">
+                  <span class="item-dot item-dot-green">▲</span>
+                  <span>{a}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="route-section">
+            <p class="route-section-label challenges">Challenges</p>
+            <ul class="route-list">
+              {route.challenges.map(c => (
+                <li class="route-list-item challenge-item">
+                  <span class="item-dot item-dot-red">▼</span>
+                  <span>{c}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="route-meta">
+            <div class="route-meta-item">
+              <span class="route-meta-label">Timeline</span>
+              <span class="route-meta-value">{route.timeline}</span>
+            </div>
+            <div class="route-meta-item">
+              <span class="route-meta-label">Est. Cost</span>
+              <span class="route-meta-value">{route.cost}</span>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <!-- Dhanasar Prong Analysis -->
+    <div class="section-divider"></div>
+    <div class="section-header">
+      <h2 class="section-title">EB2 NIW — Dhanasar 3-Prong Analysis</h2>
+      <p class="section-subtitle">Your petition letter must satisfy all three prongs. Current strength assessment:</p>
+    </div>
+
+    <div class="prongs-grid">
+      {dhanasarProngs.map(prong => (
+        <div class={`prong-card card card-${prong.color}`}>
+          <div class="prong-header">
+            <div class="prong-number">Prong {prong.number}</div>
+            <span class={`strength-badge strength-${prong.strength}`}>{prong.strength.toUpperCase()}</span>
+          </div>
+          <h3 class="prong-title">{prong.title}</h3>
+          <p class="prong-summary">{prong.summary}</p>
+          <p class="prong-case">{prong.yourCase}</p>
+
+          <div class="evidence-list">
+            <p class="evidence-label">Key Evidence</p>
+            {prong.evidence.map(e => (
+              <div class="evidence-item">
+                <span class="evidence-dot">→</span>
+                <span>{e}</span>
+              </div>
+            ))}
+          </div>
+
+          {prong.buildNote && (
+            <div class="build-note">
+              <span class="build-note-icon">💡</span>
+              <p>{prong.buildNote}</p>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .section { padding: 3rem 1.5rem; }
+  .container { max-width: 1280px; margin: 0 auto; }
+  .section-header { margin-bottom: 1.5rem; }
+  .section-title { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 800; color: #e2e8f0; margin-bottom: 0.5rem; }
+  .section-subtitle { font-size: 0.9rem; color: #94a3b8; }
+
+  .comparison-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .route-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.25rem;
+    gap: 1rem;
+  }
+  .route-card-sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.2rem;
+  }
+  .route-card-title { font-size: 1.5rem; font-weight: 800; }
+
+  .rec-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 600;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    flex-shrink: 0;
+  }
+  .rec-cyan { background: rgba(34,211,238,0.15); color: #22d3ee; border: 1px solid rgba(34,211,238,0.3); }
+  .rec-amber { background: rgba(251,191,36,0.12); color: #fbbf24; border: 1px solid rgba(251,191,36,0.3); }
+
+  .route-section { margin-bottom: 1.25rem; }
+  .route-section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.5rem;
+  }
+  .advantages { color: #4ade80; }
+  .challenges { color: #f87171; }
+
+  .route-list { list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
+  .route-list-item {
+    display: flex;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: #e2e8f0;
+    line-height: 1.5;
+  }
+  .item-dot { flex-shrink: 0; font-size: 0.65rem; margin-top: 0.3rem; }
+  .item-dot-green { color: #4ade80; }
+  .item-dot-red { color: #f87171; }
+
+  .route-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .route-meta-item { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+  .route-meta-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; color: #94a3b8; }
+  .route-meta-value { font-size: 0.8rem; color: #e2e8f0; text-align: right; }
+
+  /* Dhanasar prongs */
+  .prongs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+  .prong-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+  }
+  .prong-number {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .strength-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 600;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    letter-spacing: 0.06em;
+  }
+  .strength-strong { background: rgba(74,222,128,0.15); color: #4ade80; border: 1px solid rgba(74,222,128,0.3); }
+  .strength-moderate { background: rgba(251,191,36,0.12); color: #fbbf24; border: 1px solid rgba(251,191,36,0.3); }
+
+  .prong-title { font-size: 1rem; font-weight: 700; color: #e2e8f0; margin-bottom: 0.5rem; }
+  .prong-summary { font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; color: #94a3b8; font-style: italic; margin-bottom: 0.75rem; }
+  .prong-case { font-size: 0.85rem; color: #cbd5e1; line-height: 1.6; margin-bottom: 1rem; }
+
+  .evidence-list { margin-bottom: 1rem; }
+  .evidence-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.4rem; }
+  .evidence-item { display: flex; gap: 0.4rem; font-size: 0.8rem; color: #e2e8f0; margin-bottom: 0.3rem; }
+  .evidence-dot { color: #22d3ee; flex-shrink: 0; }
+
+  .build-note {
+    display: flex;
+    gap: 0.5rem;
+    background: rgba(251,191,36,0.06);
+    border: 1px solid rgba(251,191,36,0.2);
+    border-radius: 6px;
+    padding: 0.75rem;
+    font-size: 0.8rem;
+    color: #fbbf24;
+    line-height: 1.5;
+  }
+  .build-note-icon { flex-shrink: 0; }
+
+  .section-divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+    margin: 3rem 0;
+  }
+</style>
