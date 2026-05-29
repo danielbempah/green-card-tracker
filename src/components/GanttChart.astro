@@ -1,4 +1,5 @@
 ---
+// Data is passed to client via data attribute — no server-side import needed in template
 import { ganttTaskTemplates } from '../data/gantt-tasks.js';
 ---
 
@@ -50,10 +51,6 @@ import { ganttTaskTemplates } from '../data/gantt-tasks.js';
     <div id="popover-overlay" class="popover-overlay" style="display:none"></div>
   </div>
 </section>
-
-<!-- Frappe Gantt CDN -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/frappe-gantt@0.6.1/dist/frappe-gantt.css" />
-<script src="https://cdn.jsdelivr.net/npm/frappe-gantt@0.6.1/dist/frappe-gantt.min.js"></script>
 
 <style>
   .section { padding: 3rem 1.5rem; }
@@ -134,8 +131,10 @@ import { ganttTaskTemplates } from '../data/gantt-tasks.js';
     background: var(--bg2);
     border: 1px solid rgba(255,255,255,0.06);
     border-radius: 10px;
-    overflow: hidden;
     overflow-x: auto;
+    overflow-y: visible;
+    min-height: 400px;
+    padding: 1rem 0;
   }
 
   /* Override Frappe Gantt styles for dark theme */
@@ -249,8 +248,12 @@ import { ganttTaskTemplates } from '../data/gantt-tasks.js';
 </style>
 
 <script>
-  // Gantt task templates embedded at build time
-  const TASK_TEMPLATES = JSON.parse(document.getElementById('gantt-task-data')?.textContent || '[]');
+  // Import Gantt from npm so Vite bundles it correctly as an ES module.
+  // This was the root cause of the blank chart: Vite was converting
+  // <script src="CDN"> into import "CDN" which left `Gantt` undefined
+  // because UMD globals don't work in strict ES module scope.
+  import Gantt from 'frappe-gantt';
+  import 'frappe-gantt/src/gantt.scss';
 
   const STORAGE_KEY = 'gc-tracker-progress';
   const START_DATE_KEY = 'gc-tracker-start-date';
@@ -266,20 +269,21 @@ import { ganttTaskTemplates } from '../data/gantt-tasks.js';
     return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
   }
 
-  function saveProgress(taskId, completed) {
+  function saveProgress(taskId: string, completed: boolean) {
     const progress = loadProgress();
     progress[taskId] = { completed, timestamp: new Date().toISOString() };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
     document.dispatchEvent(new CustomEvent('gc-progress-update'));
   }
 
-  function addDays(dateStr, days) {
-    const d = new Date(dateStr);
-    d.setDate(d.getDate() + days);
+  // Use UTC math to avoid timezone off-by-one with ISO date strings
+  function addDays(dateStr: string, days: number): string {
+    const d = new Date(dateStr + 'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate() + days);
     return d.toISOString().split('T')[0];
   }
 
-  function resolveTaskDates(templates, startDate) {
+  function resolveTaskDates(templates: any[], startDate: string) {
     return templates.map(t => ({
       ...t,
       start: addDays(startDate, t.offsetStart),
@@ -287,12 +291,28 @@ import { ganttTaskTemplates } from '../data/gantt-tasks.js';
     }));
   }
 
-  let ganttInstance = null;
-  let currentTasks = [];
+  let ganttInstance: any = null;
+  let currentTasks: any[] = [];
 
-  function renderGantt(startDate) {
+  function getTemplates(): any[] {
+    const el = document.getElementById('gantt-task-data');
+    if (!el) return [];
+    try {
+      return JSON.parse(el.textContent || '[]');
+    } catch {
+      return [];
+    }
+  }
+
+  function renderGantt(startDate: string) {
+    const templates = getTemplates();
+    if (!templates.length) {
+      console.warn('GanttChart: no task templates found');
+      return;
+    }
+
     const progress = loadProgress();
-    currentTasks = resolveTaskDates(TASK_TEMPLATES, startDate);
+    currentTasks = resolveTaskDates(templates, startDate);
 
     const ganttData = currentTasks.map(t => ({
       id: t.id,
@@ -303,28 +323,28 @@ import { ganttTaskTemplates } from '../data/gantt-tasks.js';
       custom_class: `stream-${t.stream}${progress[t.id]?.completed ? ' task-done' : ''}`,
     }));
 
-    document.getElementById('gantt-no-date').style.display = 'none';
-    const wrapper = document.getElementById('gantt-wrapper');
+    document.getElementById('gantt-no-date')!.style.display = 'none';
+    const wrapper = document.getElementById('gantt-wrapper')!;
     wrapper.style.display = 'block';
-    const container = document.getElementById('gantt-container');
+    const container = document.getElementById('gantt-container')!;
     container.innerHTML = '';
 
-    // @ts-ignore — Frappe Gantt loaded via CDN
-    ganttInstance = new Gantt('#gantt-container', ganttData, {
+    ganttInstance = new Gantt(container, ganttData, {
       view_mode: 'Week',
       date_format: 'YYYY-MM-DD',
-      bar_height: 28,
+      bar_height: 30,
       bar_corner_radius: 4,
       arrow_curve: 5,
-      padding: 18,
-      on_click: (task) => openPopover(task.id),
+      padding: 20,
+      on_click: (task: any) => openPopover(task.id),
       on_date_change: () => {},
       on_progress_change: () => {},
       on_view_change: () => {},
       custom_popup_html: () => '',
     });
 
-    applyGanttColors();
+    // Apply stream colors after Gantt renders
+    requestAnimationFrame(() => applyGanttColors());
     updateProgressStats();
   }
 
@@ -337,40 +357,41 @@ import { ganttTaskTemplates } from '../data/gantt-tasks.js';
       if (!task) return;
       const bar = group.querySelector('.bar');
       if (!bar) return;
-      const color = progress[taskId]?.completed ? '#4ade80' : streamColors[task.stream] || '#22d3ee';
+      const color = progress[taskId]?.completed ? '#4ade80' : (streamColors as any)[task.stream] || '#22d3ee';
       bar.setAttribute('fill', color);
     });
   }
 
-  function openPopover(taskId) {
+  function openPopover(taskId: string) {
     const task = currentTasks.find(t => t.id === taskId);
     if (!task) return;
     const progress = loadProgress();
     const done = !!progress[taskId]?.completed;
 
-    const streamLabels = { niw: 'EB2 NIW', eb3: 'EB3', status: 'F-1/Status', both: 'Both Streams' };
-    const priorityColors = { critical: '#f87171', high: '#fbbf24', medium: '#94a3b8' };
+    const streamLabels: Record<string, string> = { niw: 'EB2 NIW', eb3: 'EB3', status: 'F-1/Status', both: 'Both Streams' };
+    const priorityColors: Record<string, string> = { critical: '#f87171', high: '#fbbf24', medium: '#94a3b8' };
 
-    const badge = document.getElementById('popover-stream');
+    const badge = document.getElementById('popover-stream')!;
     badge.textContent = streamLabels[task.stream] || task.stream;
-    badge.style.background = (streamColors[task.stream] || '#22d3ee') + '22';
-    badge.style.color = streamColors[task.stream] || '#22d3ee';
-    badge.style.border = `1px solid ${streamColors[task.stream] || '#22d3ee'}44`;
+    badge.style.background = ((streamColors as any)[task.stream] || '#22d3ee') + '22';
+    badge.style.color = (streamColors as any)[task.stream] || '#22d3ee';
+    badge.style.border = `1px solid ${(streamColors as any)[task.stream] || '#22d3ee'}44`;
 
-    document.getElementById('popover-title').textContent = task.name;
-    document.getElementById('popover-desc').textContent = task.description;
+    document.getElementById('popover-title')!.textContent = task.name;
+    document.getElementById('popover-desc')!.textContent = task.description;
 
-    const formsEl = document.getElementById('popover-forms');
-    formsEl.innerHTML = task.forms.map(f =>
+    const formsEl = document.getElementById('popover-forms')!;
+    formsEl.innerHTML = task.forms.map((f: string) =>
       `<span class="form-badge">${f}</span>`
     ).join('');
 
-    document.getElementById('popover-dates').textContent = `📅 ${task.start} → ${task.end}`;
-    document.getElementById('popover-week').textContent = `Week ${task.week}`;
-    document.getElementById('popover-priority').textContent = `● ${task.priority.toUpperCase()}`;
-    document.getElementById('popover-priority').style.color = priorityColors[task.priority] || '#94a3b8';
+    document.getElementById('popover-dates')!.textContent = `📅 ${task.start} → ${task.end}`;
+    document.getElementById('popover-week')!.textContent = `Week ${task.week}`;
+    const priorityEl = document.getElementById('popover-priority')!;
+    priorityEl.textContent = `● ${task.priority.toUpperCase()}`;
+    priorityEl.style.color = priorityColors[task.priority] || '#94a3b8';
 
-    const btn = document.getElementById('popover-complete');
+    const btn = document.getElementById('popover-complete')!;
     btn.textContent = done ? '✓ Completed' : 'Mark Complete';
     btn.classList.toggle('completed', done);
     btn.onclick = () => {
@@ -380,26 +401,29 @@ import { ganttTaskTemplates } from '../data/gantt-tasks.js';
       if (startDate) renderGantt(startDate);
     };
 
-    document.getElementById('task-popover').style.display = 'block';
-    document.getElementById('popover-overlay').style.display = 'block';
+    document.getElementById('task-popover')!.style.display = 'block';
+    document.getElementById('popover-overlay')!.style.display = 'block';
   }
 
   function closePopover() {
-    document.getElementById('task-popover').style.display = 'none';
-    document.getElementById('popover-overlay').style.display = 'none';
+    document.getElementById('task-popover')!.style.display = 'none';
+    document.getElementById('popover-overlay')!.style.display = 'none';
   }
 
   function updateProgressStats() {
     const progress = loadProgress();
     const total = currentTasks.length;
-    const done = Object.values(progress).filter((v) => v.completed).length;
+    const done = Object.values(progress).filter((v: any) => v.completed).length;
     const criticalRemaining = currentTasks.filter(t =>
       t.priority === 'critical' && !progress[t.id]?.completed
     ).length;
 
-    document.getElementById('stat-total').textContent = total;
-    document.getElementById('stat-done').textContent = done;
-    document.getElementById('stat-critical').textContent = criticalRemaining;
+    const statTotal = document.getElementById('stat-total');
+    const statDone = document.getElementById('stat-done');
+    const statCritical = document.getElementById('stat-critical');
+    if (statTotal) statTotal.textContent = String(total);
+    if (statDone) statDone.textContent = String(done);
+    if (statCritical) statCritical.textContent = String(criticalRemaining);
   }
 
   // View toggle
@@ -408,29 +432,29 @@ import { ganttTaskTemplates } from '../data/gantt-tasks.js';
       document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       if (ganttInstance) {
-        ganttInstance.change_view_mode(btn.dataset.view);
-        applyGanttColors();
+        ganttInstance.change_view_mode((btn as HTMLButtonElement).dataset.view);
+        requestAnimationFrame(() => applyGanttColors());
       }
     });
   });
 
   // Close popover
-  document.getElementById('popover-close').addEventListener('click', closePopover);
-  document.getElementById('popover-overlay').addEventListener('click', closePopover);
+  document.getElementById('popover-close')!.addEventListener('click', closePopover);
+  document.getElementById('popover-overlay')!.addEventListener('click', closePopover);
 
-  // Listen for start date changes from Hero component
-  document.addEventListener('gc-start-date-set', (e) => {
-    renderGantt(e.detail.startDate);
+  // Listen for start date changes fired from index.astro
+  document.addEventListener('gc-start-date-set', (e: Event) => {
+    renderGantt((e as CustomEvent).detail.startDate);
   });
 
-  // Init from stored date
-  const stored = localStorage.getItem(START_DATE_KEY);
-  if (stored) {
-    const input = document.getElementById('start-date');
-    if (input) input.value = stored;
-    renderGantt(stored);
+  // Fallback: render from localStorage if a date was saved in a prior session.
+  // This handles the case where index.astro fires gc-start-date-set before
+  // this listener is registered (scripts in the same bundle run top-to-bottom).
+  const storedDate = localStorage.getItem(START_DATE_KEY);
+  if (storedDate) {
+    renderGantt(storedDate);
   }
 </script>
 
-<!-- Pass task template data to client-side JS -->
+<!-- Task template data for client-side JS. type="application/json" keeps Astro from bundling it. -->
 <script id="gantt-task-data" type="application/json" set:html={JSON.stringify(ganttTaskTemplates)}></script>
